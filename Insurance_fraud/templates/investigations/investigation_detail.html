@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+{% block title %}Investigation - {{ investigation.claim.claim_id }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Investigation Details -->
+    <div class="col-md-8">
+        <div class="card shadow mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5><i class="bi bi-search"></i> Investigation: {{ investigation.claim.claim_id }}</h5>
+                <span
+                    class="badge bg-{% if investigation.status == 'COMPLETED' %}success{% elif investigation.status == 'IN_PROGRESS' %}info{% else %}warning text-dark{% endif %}">
+                    {{ investigation.get_status_display }}
+                </span>
+            </div>
+            <div class="card-body">
+                <!-- Quick Actions -->
+                <div class="mb-3">
+                    <form method="post" class="d-inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="update_status" value="1">
+                        {% if investigation.status == 'PENDING' %}
+                        <button type="submit" name="status" value="IN_PROGRESS" class="btn btn-info">
+                            <i class="bi bi-play"></i> Start Investigation
+                        </button>
+                        {% endif %}
+                    </form>
+                </div>
+
+                <!-- Claim Summary -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6>Claim Details</h6>
+                        <p><strong>Customer:</strong> {{ claim.customer.get_full_name|default:claim.customer.username }}
+                        </p>
+                        <p><strong>Type:</strong> {{ claim.get_claim_type_display }}</p>
+                        <p><strong>Amount:</strong> <span class="fs-5 text-primary">${{ claim.claim_amount }}</span></p>
+                        <p><strong>Incident Date:</strong> {{ claim.incident_date }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Fraud Analysis</h6>
+                        {% if fraud_score %}
+                        <p><strong>Risk Score:</strong>
+                            <span
+                                class="text-{% if fraud_score.risk_level == 'HIGH' %}danger{% elif fraud_score.risk_level == 'MEDIUM' %}warning{% else %}success{% endif %} fs-5">
+                                {{ fraud_score.final_risk_score|floatformat:0 }}%
+                            </span>
+                        </p>
+                        <p><strong>Risk Level:</strong>
+                            <span
+                                class="badge bg-{% if fraud_score.risk_level == 'HIGH' %}danger{% elif fraud_score.risk_level == 'MEDIUM' %}warning text-dark{% else %}success{% endif %}">
+                                {{ fraud_score.risk_level }}
+                            </span>
+                        </p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <hr>
+                <h6>Description</h6>
+                <p>{{ claim.description }}</p>
+
+                <!-- Fraud Reasons -->
+                {% if fraud_score.fraud_reasons %}
+                <h6 class="mt-4">Fraud Indicators</h6>
+                <ul class="list-group">
+                    {% for reason in fraud_score.fraud_reasons %}
+                    <li class="list-group-item">
+                        <span
+                            class="badge bg-{% if reason.severity >= 7 %}danger{% else %}warning text-dark{% endif %} me-2">
+                            {{ reason.source }}
+                        </span>
+                        {{ reason.description }}
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Evidence -->
+        {% if images or documents %}
+        <div class="card shadow mb-4">
+            <div class="card-header">
+                <h6><i class="bi bi-folder"></i> Evidence</h6>
+            </div>
+            <div class="card-body">
+                {% if images %}
+                <h6>Images</h6>
+                <div class="row mb-3">
+                    {% for img in images %}
+                    <div class="col-md-3 mb-2">
+                        <img src="{{ img.image.url }}" class="img-fluid rounded" alt="Evidence">
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if documents %}
+                <h6>Documents</h6>
+                <ul class="list-group">
+                    {% for doc in documents %}
+                    <li class="list-group-item d-flex justify-content-between">
+                        {{ doc.get_document_type_display }}
+                        <a href="{{ doc.document.url }}" target="_blank" class="btn btn-sm btn-outline-primary">View</a>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Add Note Form -->
+        <div class="card shadow mb-4">
+            <div class="card-header">
+                <h6><i class="bi bi-journal-plus"></i> Add Investigation Note</h6>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="add_note" value="1">
+                    <div class="mb-3">
+                        {{ note_form.note_text }}
+                    </div>
+                    <div class="form-check mb-3">
+                        {{ note_form.is_internal }}
+                        <label class="form-check-label">Mark as internal note</label>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-plus"></i> Add Note
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Notes History -->
+        {% if notes %}
+        <div class="card shadow">
+            <div class="card-header">
+                <h6><i class="bi bi-journal-text"></i> Investigation Notes</h6>
+            </div>
+            <div class="card-body">
+                {% for note in notes %}
+                <div class="border-bottom pb-3 mb-3">
+                    <div class="d-flex justify-content-between">
+                        <strong>{{ note.investigator.username }}</strong>
+                        <small class="text-muted">{{ note.created_at|date:"M d, Y H:i" }}</small>
+                    </div>
+                    <p class="mb-0 mt-2">{{ note.note_text }}</p>
+                    {% if note.is_internal %}
+                    <span class="badge bg-secondary mt-1">Internal</span>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Resolution Panel -->
+    <div class="col-md-4">
+        <div class="card shadow sticky-top" style="top: 80px;">
+            <div class="card-header bg-primary text-white">
+                <h6><i class="bi bi-check-square"></i> Resolve Investigation</h6>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{% url 'investigations:resolve' investigation.id %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Resolution</label>
+                        {{ resolution_form.resolution }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Resolution Notes</label>
+                        {{ resolution_form.resolution_notes }}
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="bi bi-check-circle"></i> Complete Investigation
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Activity Log -->
+        {% if actions %}
+        <div class="card shadow mt-4">
+            <div class="card-header">
+                <h6><i class="bi bi-clock-history"></i> Activity Log</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    {% for action in actions %}
+                    <li class="list-group-item">
+                        <small class="text-muted">{{ action.timestamp|date:"M d H:i" }}</small><br>
+                        {{ action.user.username }}: {{ action.action_type }}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

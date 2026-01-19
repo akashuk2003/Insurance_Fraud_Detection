@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% block title %}Investigator Dashboard{% endblock %}
+
+{% block content %}
+<h3 class="mb-4"><i class="bi bi-search"></i> Investigation Dashboard</h3>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card bg-warning text-dark">
+            <div class="card-body text-center">
+                <h2>{{ total_pending }}</h2>
+                <p class="mb-0">Pending Cases</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <h2>{{ total_in_progress }}</h2>
+                <p class="mb-0">In Progress</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Pending Investigations -->
+<div class="card shadow mb-4">
+    <div class="card-header bg-warning text-dark">
+        <h5><i class="bi bi-hourglass-split"></i> Pending Investigations</h5>
+    </div>
+    <div class="card-body">
+        {% if pending %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Claim ID</th>
+                        <th>Customer</th>
+                        <th>Amount</th>
+                        <th>Priority</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for inv in pending %}
+                    <tr>
+                        <td>{{ inv.claim.claim_id }}</td>
+                        <td>{{ inv.claim.customer.username }}</td>
+                        <td>${{ inv.claim.claim_amount|floatformat:2 }}</td>
+                        <td>
+                            <span
+                                class="badge bg-{% if inv.priority == 'HIGH' %}danger{% elif inv.priority == 'MEDIUM' %}warning text-dark{% else %}success{% endif %}">
+                                {{ inv.priority }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{% url 'investigations:detail' inv.id %}" class="btn btn-sm btn-primary">
+                                <i class="bi bi-eye"></i> View
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted text-center">No pending investigations.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- In Progress -->
+<div class="card shadow mb-4">
+    <div class="card-header bg-info text-white">
+        <h5><i class="bi bi-clock-history"></i> In Progress</h5>
+    </div>
+    <div class="card-body">
+        {% if in_progress %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Claim ID</th>
+                        <th>Customer</th>
+                        <th>Amount</th>
+                        <th>Started</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for inv in in_progress %}
+                    <tr>
+                        <td>{{ inv.claim.claim_id }}</td>
+                        <td>{{ inv.claim.customer.username }}</td>
+                        <td>${{ inv.claim.claim_amount|floatformat:2 }}</td>
+                        <td>{{ inv.created_at|date:"M d, Y" }}</td>
+                        <td>
+                            <a href="{% url 'investigations:detail' inv.id %}" class="btn btn-sm btn-info text-white">
+                                <i class="bi bi-folder-fill"></i> Continue
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted text-center">No investigations in progress.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Recent Completed -->
+<div class="card shadow">
+    <div class="card-header bg-success text-white">
+        <h5><i class="bi bi-check-circle"></i> Recently Completed</h5>
+    </div>
+    <div class="card-body">
+        {% if completed %}
+        <ul class="list-group list-group-flush">
+            {% for inv in completed %}
+            <li class="list-group-item d-flex justify-content-between">
+                <span>{{ inv.claim.claim_id }} - {{ inv.resolution }}</span>
+                <span class="text-muted">{{ inv.resolution_date|date:"M d" }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-muted text-center">No completed investigations yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

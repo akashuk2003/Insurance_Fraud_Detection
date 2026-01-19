@@ -1,0 +1,25 @@
+# Python
+*.pyc
+__pycache__/
+
+# Django
+db.sqlite3
+/static/
+staticfiles
+*.log
+
+# Virtual Environment
+.venv/
+env/
+.venv
+.env
+
+# System files
+.DS_Store
+
+# IDEs
+.idea/
+.vscode/
+
+# PyCharm
+*.iml

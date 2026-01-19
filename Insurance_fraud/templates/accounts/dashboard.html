@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5><i class="bi bi-speedometer2"></i> Dashboard</h5>
+            </div>
+            <div class="card-body text-center">
+                <h4>Welcome, {{ user.get_full_name|default:user.username }}!</h4>
+                <p class="text-muted">Role: <span class="badge bg-info">{{ user.get_role_display }}</span></p>
+
+                <hr>
+
+                <div class="row mt-4">
+                    {% if user.role == 'CUSTOMER' %}
+                    <div class="col-md-6 mb-3">
+                        <a href="{% url 'claims:submit' %}" class="btn btn-primary btn-lg w-100">
+                            <i class="bi bi-plus-circle"></i> Submit New Claim
+                        </a>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <a href="{% url 'claims:my_claims' %}" class="btn btn-outline-primary btn-lg w-100">
+                            <i class="bi bi-list-ul"></i> My Claims
+                        </a>
+                    </div>
+                    {% elif user.role == 'AGENT' %}
+                    <div class="col-md-12 mb-3">
+                        <a href="{% url 'claims:list' %}" class="btn btn-primary btn-lg w-100">
+                            <i class="bi bi-clipboard-check"></i> View All Claims
+                        </a>
+                    </div>
+                    {% elif user.role == 'INVESTIGATOR' %}
+                    <div class="col-md-12 mb-3">
+                        <a href="{% url 'investigations:dashboard' %}" class="btn btn-warning btn-lg w-100">
+                            <i class="bi bi-search"></i> Investigation Dashboard
+                        </a>
+                    </div>
+                    {% elif user.role == 'ADMIN' %}
+                    <div class="col-md-6 mb-3">
+                        <a href="{% url 'analytics:dashboard' %}" class="btn btn-success btn-lg w-100">
+                            <i class="bi bi-graph-up"></i> Analytics Dashboard
+                        </a>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <a href="{% url 'admin:index' %}" class="btn btn-dark btn-lg w-100">
+                            <i class="bi bi-gear"></i> Admin Panel
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

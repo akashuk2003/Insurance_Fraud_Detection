@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+{% block title %}Claim {{ claim.claim_id }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Main Claim Info -->
+    <div class="col-md-8">
+        <div class="card shadow mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5><i class="bi bi-file-earmark-text"></i> Claim Details</h5>
+                <span
+                    class="badge bg-{% if claim.status == 'APPROVED' %}success{% elif claim.status == 'REJECTED' %}dark{% elif claim.status == 'UNDER_INVESTIGATION' %}danger{% else %}warning text-dark{% endif %}">
+                    {{ claim.get_status_display }}
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Claim ID:</strong> {{ claim.claim_id }}</p>
+                        <p><strong>Customer:</strong> {{ claim.customer.get_full_name|default:claim.customer.username }}
+                        </p>
+                        <p><strong>Policy Number:</strong> {{ claim.policy_number }}</p>
+                        <p><strong>Policy Age:</strong> {{ claim.policy_age_days }} days</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Claim Type:</strong> {{ claim.get_claim_type_display }}</p>
+                        <p><strong>Amount:</strong> <span class="fs-5 text-primary">${{ claim.claim_amount|floatformat:2
+                                }}</span></p>
+                        <p><strong>Incident Date:</strong> {{ claim.incident_date }}</p>
+                        <p><strong>Submitted:</strong> {{ claim.submission_date|date:"M d, Y H:i" }}</p>
+                    </div>
+                </div>
+                <hr>
+                <h6>Description</h6>
+                <p class="text-muted">{{ claim.description }}</p>
+            </div>
+        </div>
+
+        <!-- Images -->
+        {% if images %}
+        <div class="card shadow mb-4">
+            <div class="card-header">
+                <h6><i class="bi bi-images"></i> Uploaded Images ({{ images.count }})</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for img in images %}
+                    <div class="col-md-4 mb-3">
+                        <img src="{{ img.image.url }}" class="img-fluid rounded" alt="Claim Image">
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Documents -->
+        {% if documents %}
+        <div class="card shadow mb-4">
+            <div class="card-header">
+                <h6><i class="bi bi-file-earmark"></i> Documents ({{ documents.count }})</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-group">
+                    {% for doc in documents %}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>{{ doc.get_document_type_display }}</span>
+                        <a href="{{ doc.document.url }}" class="btn btn-sm btn-outline-primary" target="_blank">
+                            <i class="bi bi-download"></i> View
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Fraud Analysis Sidebar -->
+    <div class="col-md-4">
+        {% if fraud_score %}
+        <div
+            class="card shadow mb-4 border-{% if fraud_score.risk_level == 'HIGH' %}danger{% elif fraud_score.risk_level == 'MEDIUM' %}warning{% else %}success{% endif %}">
+            <div
+                class="card-header bg-{% if fraud_score.risk_level == 'HIGH' %}danger{% elif fraud_score.risk_level == 'MEDIUM' %}warning{% else %}success{% endif %} text-white">
+                <h6><i class="bi bi-shield-exclamation"></i> Fraud Analysis</h6>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-3">
+                    <h2
+                        class="{% if fraud_score.risk_level == 'HIGH' %}text-danger{% elif fraud_score.risk_level == 'MEDIUM' %}text-warning{% else %}text-success{% endif %}">
+                        {{ fraud_score.final_risk_score|floatformat:0 }}%
+                    </h2>
+                    <span
+                        class="badge bg-{% if fraud_score.risk_level == 'HIGH' %}danger{% elif fraud_score.risk_level == 'MEDIUM' %}warning text-dark{% else %}success{% endif %} fs-6">
+                        {{ fraud_score.risk_level }} RISK
+                    </span>
+                </div>
+
+                <hr>
+                <h6>Stage Scores</h6>
+                <div class="mb-2">
+                    <small>Rule-Based: {{ fraud_score.rule_based_score|floatformat:0 }}</small>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar" style="width: {{ fraud_score.rule_based_score }}%"></div>
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <small>ML Probability: {{ fraud_score.ml_probability|floatformat:2 }}</small>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-info"
+                            style="width: {{ fraud_score.ml_probability|floatformat:0 }}%"></div>
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <small>Image Risk: {{ fraud_score.image_risk_score|floatformat:0 }}</small>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-warning" style="width: {{ fraud_score.image_risk_score }}%"></div>
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <small>Document Risk: {{ fraud_score.document_risk_score|floatformat:0 }}</small>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-secondary" style="width: {{ fraud_score.document_risk_score }}%">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fraud Reasons -->
+        {% if fraud_score.fraud_reasons %}
+        <div class="card shadow mb-4">
+            <div class="card-header bg-light">
+                <h6><i class="bi bi-exclamation-circle"></i> Why Flagged?</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    {% for reason in fraud_score.fraud_reasons %}
+                    <li class="list-group-item">
+                        <span
+                            class="badge bg-{% if reason.severity >= 7 %}danger{% elif reason.severity >= 4 %}warning text-dark{% else %}info{% endif %} me-2">
+                            {{ reason.source }}
+                        </span>
+                        <small>{{ reason.description }}</small>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="card shadow">
+            <div class="card-body text-center text-muted">
+                <i class="bi bi-hourglass-split fs-1"></i>
+                <p>Fraud analysis pending...</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Model Comparison -->
+        {% if model_comparison %}
+        <div class="card shadow">
+            <div class="card-header">
+                <h6><i class="bi bi-bar-chart"></i> ML Model Comparison</h6>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Model</th>
+                            <th>Probability</th>
+                            <th>Verdict</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for model in model_comparison %}
+                        <tr>
+                            <td>{{ model.model }}</td>
+                            <td>{{ model.probability|floatformat:2 }}</td>
+                            <td>
+                                <span
+                                    class="badge bg-{% if model.prediction == 'Fraudulent' %}danger{% else %}success{% endif %}">
+                                    {{ model.prediction }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
