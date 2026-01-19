@@ -14,7 +14,7 @@ from accounts.models import CustomUser
 
 @login_required
 def admin_dashboard(request):
-    """Admin analytics dashboard"""
+    """Admin analytics dashboard with ML metrics"""
     if request.user.role != 'ADMIN':
         from django.contrib import messages
         from django.shortcuts import redirect
@@ -46,7 +46,28 @@ def admin_dashboard(request):
         fraud_score__risk_level='HIGH'
     ).select_related('customer', 'fraud_score').order_by('-submission_date')[:5]
     
-    # ML Model performance
+    # ML Model performance from saved CSV
+    ml_model_metrics = []
+    import os
+    import csv
+    metrics_path = 'ml_models/saved_models/model_comparison.csv'
+    if os.path.exists(metrics_path):
+        try:
+            with open(metrics_path, 'r') as f:
+                reader = csv.DictReader(f)
+                for row in reader:
+                    ml_model_metrics.append({
+                        'name': row.get('model_name', row.get('', 'Unknown')),
+                        'accuracy': float(row.get('accuracy', 0)) * 100,
+                        'precision': float(row.get('precision', 0)) * 100,
+                        'recall': float(row.get('recall', 0)) * 100,
+                        'f1_score': float(row.get('f1_score', 0)) * 100,
+                        'roc_auc': float(row.get('roc_auc', 0)) * 100,
+                    })
+        except Exception as e:
+            print(f"Error loading ML metrics: {e}")
+    
+    # ML Model from database
     ml_models = MLModel.objects.filter(is_active=True)
     
     # Investigator stats
@@ -65,6 +86,7 @@ def admin_dashboard(request):
         'completed_investigations': completed_investigations,
         'high_risk_claims': high_risk_claims,
         'ml_models': ml_models,
+        'ml_model_metrics': ml_model_metrics,
         'investigators': investigators,
     }
     

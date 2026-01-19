@@ -90,9 +90,9 @@ class FraudDetectionOrchestrator:
         """
         Calculate weighted final risk score
         
-        Weights:
-        - Rule-based: 25%
-        - ML probability: 35%
+        Weights (ML-prioritized for demonstration):
+        - Rule-based: 15%
+        - ML probability: 45% (PRIMARY)
         - Image risk: 20%
         - Document risk: 20%
         """
@@ -101,10 +101,10 @@ class FraudDetectionOrchestrator:
         image_score = image_result['image_risk_score']
         doc_score = doc_result['document_risk_score']
         
-        # Weighted average
+        # Weighted average with ML as primary contributor
         final_score = (
-            rule_score * 0.25 +
-            ml_score * 0.35 +
+            rule_score * 0.15 +
+            ml_score * 0.45 +
             image_score * 0.20 +
             doc_score * 0.20
         )
@@ -112,7 +112,7 @@ class FraudDetectionOrchestrator:
         return min(100, final_score)
     
     def generate_fraud_explanation(self, rule_result, ml_result, image_result, doc_result):
-        """Generate human-readable fraud explanation"""
+        """Generate human-readable fraud explanation with enhanced ML insights"""
         reasons = []
         
         # Add rule-based flags
@@ -123,20 +123,51 @@ class FraudDetectionOrchestrator:
                 'description': rule['description']
             })
         
-        # Add ML prediction insights
+        # Add detailed ML prediction insights
         ml_prob = ml_result['ml_probability']
+        predictions = ml_result.get('predictions', {})
+        
         if ml_prob > 0.7:
             reasons.append({
                 'source': 'ML Model',
-                'severity': 8,
-                'description': f'ML models predict {ml_prob*100:.1f}% fraud probability (High confidence)'
+                'severity': 9,
+                'description': f'⚠️ HIGH ALERT: ML ensemble predicts {ml_prob*100:.1f}% fraud probability'
             })
         elif ml_prob > 0.4:
             reasons.append({
                 'source': 'ML Model',
-                'severity': 5,
+                'severity': 6,
                 'description': f'ML models predict {ml_prob*100:.1f}% fraud probability (Moderate risk)'
             })
+        elif ml_prob > 0.2:
+            reasons.append({
+                'source': 'ML Model',
+                'severity': 3,
+                'description': f'ML models predict {ml_prob*100:.1f}% fraud probability (Low risk)'
+            })
+        
+        # Add individual model predictions
+        for model_name, pred in predictions.items():
+            model_display = model_name.replace('_', ' ').title()
+            if pred['probability'] > 0.5:
+                reasons.append({
+                    'source': f'ML - {model_display}',
+                    'severity': 7,
+                    'description': f'{model_display}: {pred["probability"]*100:.1f}% confidence → {pred["label"]}'
+                })
+        
+        # Add feature importance insights
+        feature_importance = ml_result.get('feature_importance', {})
+        if feature_importance:
+            top_features = list(feature_importance.items())[:3]
+            for fname, fdata in top_features:
+                if fdata['importance'] > 0.1:
+                    readable_name = fname.replace('_', ' ').title()
+                    reasons.append({
+                        'source': 'ML Feature',
+                        'severity': 4,
+                        'description': f'Key factor: {readable_name} (importance: {fdata["importance"]*100:.1f}%)'
+                    })
         
         # Add image analysis flags
         for flag in image_result.get('flags', []):

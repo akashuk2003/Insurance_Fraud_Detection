@@ -24,8 +24,7 @@
                     </div>
                     <div class="col-md-6">
                         <p><strong>Claim Type:</strong> {{ claim.get_claim_type_display }}</p>
-                        <p><strong>Amount:</strong> <span class="fs-5 text-primary">${{ claim.claim_amount|floatformat:2
-                                }}</span></p>
+                        <p><strong>Amount:</strong> <span class="fs-5 text-primary">${{ claim.claim_amount|floatformat:2 }}</span></p>
                         <p><strong>Incident Date:</strong> {{ claim.incident_date }}</p>
                         <p><strong>Submitted:</strong> {{ claim.submission_date|date:"M d, Y H:i" }}</p>
                     </div>
@@ -100,26 +99,25 @@
                 <hr>
                 <h6>Stage Scores</h6>
                 <div class="mb-2">
-                    <small>Rule-Based: {{ fraud_score.rule_based_score|floatformat:0 }}</small>
+                    <small>Rule-Based (15%): {{ fraud_score.rule_based_score|floatformat:0 }}</small>
                     <div class="progress" style="height: 8px;">
-                        <div class="progress-bar" style="width: {{ fraud_score.rule_based_score }}%"></div>
+                        <div class="progress-bar bg-secondary" style="width: {{ fraud_score.rule_based_score }}%"></div>
+                    </div>
+                </div>
+                <div class="mb-2 p-2 border border-primary rounded bg-light">
+                    <small class="text-primary fw-bold"><i class="bi bi-cpu"></i> ML Prediction (45% - PRIMARY): {% widthratio fraud_score.ml_probability 1 100 %}%</small>
+                    <div class="progress" style="height: 12px;">
+                        <div class="progress-bar bg-primary" style="width: {% widthratio fraud_score.ml_probability 1 100 %}%"></div>
                     </div>
                 </div>
                 <div class="mb-2">
-                    <small>ML Probability: {{ fraud_score.ml_probability|floatformat:2 }}</small>
-                    <div class="progress" style="height: 8px;">
-                        <div class="progress-bar bg-info"
-                            style="width: {{ fraud_score.ml_probability|floatformat:0 }}%"></div>
-                    </div>
-                </div>
-                <div class="mb-2">
-                    <small>Image Risk: {{ fraud_score.image_risk_score|floatformat:0 }}</small>
+                    <small>Image Risk (20%): {{ fraud_score.image_risk_score|floatformat:0 }}</small>
                     <div class="progress" style="height: 8px;">
                         <div class="progress-bar bg-warning" style="width: {{ fraud_score.image_risk_score }}%"></div>
                     </div>
                 </div>
                 <div class="mb-2">
-                    <small>Document Risk: {{ fraud_score.document_risk_score|floatformat:0 }}</small>
+                    <small>Document Risk (20%): {{ fraud_score.document_risk_score|floatformat:0 }}</small>
                     <div class="progress" style="height: 8px;">
                         <div class="progress-bar bg-secondary" style="width: {{ fraud_score.document_risk_score }}%">
                         </div>

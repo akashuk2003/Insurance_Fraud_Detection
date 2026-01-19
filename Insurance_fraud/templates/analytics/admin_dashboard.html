@@ -55,34 +55,43 @@
 
     <!-- ML Models Performance -->
     <div class="col-md-6">
-        <div class="card shadow mb-4">
-            <div class="card-header">
-                <h6><i class="bi bi-cpu"></i> ML Model Performance</h6>
+        <div class="card shadow mb-4 border-primary">
+            <div class="card-header bg-primary text-white">
+                <h6><i class="bi bi-cpu"></i> ML Model Performance (Trained)</h6>
             </div>
             <div class="card-body">
-                {% if ml_models %}
-                <table class="table table-sm">
-                    <thead>
+                {% if ml_model_metrics %}
+                <table class="table table-sm table-striped">
+                    <thead class="table-dark">
                         <tr>
                             <th>Model</th>
                             <th>Accuracy</th>
-                            <th>F1 Score</th>
-                            <th>ROC AUC</th>
+                            <th>Precision</th>
+                            <th>Recall</th>
+                            <th>F1</th>
+                            <th>ROC-AUC</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {% for model in ml_models %}
+                        {% for model in ml_model_metrics %}
                         <tr>
-                            <td>{{ model.name }}</td>
-                            <td>{{ model.accuracy|floatformat:2 }}</td>
-                            <td>{{ model.f1_score|floatformat:2 }}</td>
-                            <td>{{ model.roc_auc|floatformat:2 }}</td>
+                            <td><strong>{{ model.name }}</strong></td>
+                            <td><span class="badge bg-success">{{ model.accuracy|floatformat:1 }}%</span></td>
+                            <td>{{ model.precision|floatformat:1 }}%</td>
+                            <td>{{ model.recall|floatformat:1 }}%</td>
+                            <td><span class="badge bg-info">{{ model.f1_score|floatformat:1 }}%</span></td>
+                            <td>{{ model.roc_auc|floatformat:1 }}%</td>
                         </tr>
                         {% endfor %}
                     </tbody>
                 </table>
+                <small class="text-muted"><i class="bi bi-info-circle"></i> ML contributes 45% to final risk
+                    score</small>
                 {% else %}
-                <p class="text-muted">No ML models trained yet. Run <code>python manage.py train_ml</code></p>
+                <div class="alert alert-warning mb-0">
+                    <i class="bi bi-exclamation-triangle"></i> No ML models trained yet.<br>
+                    Run: <code>python manage.py train_ml</code>
+                </div>
                 {% endif %}
             </div>
         </div>
