@@ -122,7 +122,7 @@
                     <tr>
                         <td><strong>{{ claim.claim_id }}</strong></td>
                         <td>{{ claim.customer.username }}</td>
-                        <td>${{ claim.claim_amount|floatformat:2 }}</td>
+                        <td>₹{{ claim.claim_amount|floatformat:2 }}</td>
                         <td>
                             <span class="text-danger fw-bold">{{ claim.fraud_score.final_risk_score|floatformat:0
                                 }}%</span>

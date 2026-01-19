@@ -46,7 +46,7 @@
                     <tr>
                         <td>{{ inv.claim.claim_id }}</td>
                         <td>{{ inv.claim.customer.username }}</td>
-                        <td>${{ inv.claim.claim_amount|floatformat:2 }}</td>
+                        <td>₹{{ inv.claim.claim_amount|floatformat:2 }}</td>
                         <td>
                             <span
                                 class="badge bg-{% if inv.priority == 'HIGH' %}danger{% elif inv.priority == 'MEDIUM' %}warning text-dark{% else %}success{% endif %}">
@@ -92,7 +92,7 @@
                     <tr>
                         <td>{{ inv.claim.claim_id }}</td>
                         <td>{{ inv.claim.customer.username }}</td>
-                        <td>${{ inv.claim.claim_amount|floatformat:2 }}</td>
+                        <td>₹{{ inv.claim.claim_amount|floatformat:2 }}</td>
                         <td>{{ inv.created_at|date:"M d, Y" }}</td>
                         <td>
                             <a href="{% url 'investigations:detail' inv.id %}" class="btn btn-sm btn-info text-white">

@@ -30,19 +30,16 @@ class CustomLoginView(LoginView):
 
 @login_required
 def dashboard_view(request):
-    """Route users to role-specific dashboards"""
+    """Route users to role-specific dashboards (simplified to 2 roles)"""
     user = request.user
     
     if user.role == 'CUSTOMER':
         return redirect('claims:my_claims')
-    elif user.role == 'AGENT':
-        return redirect('claims:list')
-    elif user.role == 'INVESTIGATOR':
-        return redirect('investigations:dashboard')
     elif user.role == 'ADMIN':
         return redirect('analytics:dashboard')
     else:
-        return render(request, 'accounts/dashboard.html')
+        # Default to customer view
+        return redirect('claims:my_claims')
 
 
 @login_required

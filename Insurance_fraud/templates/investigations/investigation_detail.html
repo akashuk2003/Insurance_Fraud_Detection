@@ -34,7 +34,7 @@
                         <p><strong>Customer:</strong> {{ claim.customer.get_full_name|default:claim.customer.username }}
                         </p>
                         <p><strong>Type:</strong> {{ claim.get_claim_type_display }}</p>
-                        <p><strong>Amount:</strong> <span class="fs-5 text-primary">${{ claim.claim_amount }}</span></p>
+                        <p><strong>Amount:</strong> <span class="fs-5 text-primary">₹{{ claim.claim_amount }}</span></p>
                         <p><strong>Incident Date:</strong> {{ claim.incident_date }}</p>
                     </div>
                     <div class="col-md-6">

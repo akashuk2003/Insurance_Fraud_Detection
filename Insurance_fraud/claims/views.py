@@ -56,7 +56,7 @@ def claim_list(request):
     if user.role == 'CUSTOMER':
         claims = Claim.objects.filter(customer=user)
         template = 'claims/my_claims.html'
-    elif user.role in ['AGENT', 'ADMIN']:
+    elif user.role == 'ADMIN':
         claims = Claim.objects.all()
         template = 'claims/claim_list.html'
     else:
@@ -95,7 +95,7 @@ def claim_detail(request, claim_id):
     
     # Get model comparison
     model_comparison = None
-    if fraud_score and user.role in ['AGENT', 'INVESTIGATOR', 'ADMIN']:
+    if fraud_score and user.role == 'ADMIN':
         orchestrator = FraudDetectionOrchestrator()
         model_comparison = orchestrator.get_model_comparison(claim)
     

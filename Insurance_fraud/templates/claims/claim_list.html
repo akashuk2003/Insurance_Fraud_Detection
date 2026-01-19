@@ -28,7 +28,7 @@
                 <td><strong>{{ claim.claim_id }}</strong></td>
                 <td>{{ claim.customer.username }}</td>
                 <td>{{ claim.get_claim_type_display }}</td>
-                <td>${{ claim.claim_amount|floatformat:2 }}</td>
+                <td>₹{{ claim.claim_amount|floatformat:2 }}</td>
                 <td>
                     <span
                         class="badge bg-{% if claim.status == 'APPROVED' %}success{% elif claim.status == 'REJECTED' %}dark{% elif claim.status == 'UNDER_INVESTIGATION' %}danger{% else %}secondary{% endif %}">

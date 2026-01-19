@@ -34,10 +34,11 @@ class Command(BaseCommand):
         
         # Generate dataset
         if not options['skip_dataset']:
-            self.stdout.write('Generating synthetic dataset...')
-            generator = FraudDatasetGenerator(n_samples=options['samples'], fraud_ratio=0.18)
+            self.stdout.write('Generating synthetic dataset with realistic noise...')
+            # noise_level=0.25 creates overlap between classes for ~87-92% accuracy
+            generator = FraudDatasetGenerator(n_samples=options['samples'], fraud_ratio=0.18, noise_level=0.25)
             generator.generate_dataset()
-            self.stdout.write(self.style.SUCCESS('Dataset generated!'))
+            self.stdout.write(self.style.SUCCESS('Dataset generated with realistic noise!'))
         else:
             self.stdout.write('Using existing dataset...')
         

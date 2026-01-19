@@ -3,12 +3,11 @@ from django.db import models
 
 
 class CustomUser(AbstractUser):
-    """Extended User model with role-based access control"""
+    """Extended User model with simplified role-based access control"""
     
+    # Simplified to 2 roles for easier demo
     ROLE_CHOICES = (
         ('CUSTOMER', 'Customer'),
-        ('AGENT', 'Insurance Agent'),
-        ('INVESTIGATOR', 'Fraud Investigator'),
         ('ADMIN', 'Administrator'),
     )
     
@@ -28,11 +27,6 @@ class CustomUser(AbstractUser):
     def is_customer(self):
         return self.role == 'CUSTOMER'
     
-    def is_agent(self):
-        return self.role == 'AGENT'
-    
-    def is_investigator(self):
-        return self.role == 'INVESTIGATOR'
-    
     def is_admin_user(self):
         return self.role == 'ADMIN'
+

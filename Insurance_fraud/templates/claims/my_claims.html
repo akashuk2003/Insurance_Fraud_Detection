@@ -28,7 +28,7 @@
             <tr>
                 <td><strong>{{ claim.claim_id }}</strong></td>
                 <td>{{ claim.get_claim_type_display }}</td>
-                <td>${{ claim.claim_amount|floatformat:2 }}</td>
+                <td>₹{{ claim.claim_amount|floatformat:2 }}</td>
                 <td>
                     {% if claim.status == 'SUBMITTED' %}
                     <span class="badge bg-secondary">Submitted</span>

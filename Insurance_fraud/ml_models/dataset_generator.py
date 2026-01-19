@@ -15,17 +15,20 @@ import os
 class FraudDatasetGenerator:
     """Generate synthetic insurance fraud dataset"""
     
-    def __init__(self, n_samples=2000, fraud_ratio=0.18):
+    def __init__(self, n_samples=2000, fraud_ratio=0.18, noise_level=0.25):
         """
         Initialize dataset generator
         
         Args:
             n_samples: Total number of samples to generate
             fraud_ratio: Percentage of fraudulent claims (default: 18%)
+            noise_level: Amount of noise/overlap between classes (0.0-0.5)
+                        Higher = more realistic but lower model accuracy
         """
         self.n_samples = n_samples
         self.n_fraud = int(n_samples * fraud_ratio)
         self.n_legit = n_samples - self.n_fraud
+        self.noise_level = noise_level
         
         # Feature ranges
         self.claim_types = ['AUTO', 'HEALTH', 'PROPERTY', 'LIFE']
@@ -38,24 +41,37 @@ class FraudDatasetGenerator:
         for _ in range(self.n_legit):
             claim_type = random.choice(self.claim_types)
             
-            # Legitimate patterns
-            claim_amount = np.random.normal(5000, 2000)  # Reasonable amounts
-            claim_amount = max(500, min(15000, claim_amount))  # Cap at reasonable range
+            # Legitimate patterns (with noise for realistic ML accuracy)
+            # Add noise: some legitimate claims look suspicious
+            is_noisy = random.random() < self.noise_level
             
-            policy_age_days = np.random.randint(90, 1800)  # Older policies
+            if is_noisy:
+                # Make some legitimate claims look like fraud
+                claim_amount = np.random.normal(10000, 4000)  # Higher amounts
+                policy_age_days = np.random.randint(30, 150)  # Newer policies
+            else:
+                claim_amount = np.random.normal(5000, 2000)  # Reasonable amounts
+                policy_age_days = np.random.randint(90, 1800)  # Older policies
+            
+            claim_amount = max(500, min(25000, claim_amount))  # Cap at reasonable range
             claim_frequency = np.random.poisson(0.5)  # Few previous claims
             claim_frequency = min(claim_frequency, 3)
             
-            # Time-based features
-            incident_hour = np.random.randint(6, 22)  # Normal hours
-            is_weekend = 1 if random.random() < 0.25 else 0  # Less weekend claims
-            
-            # Amount patterns
-            is_round_amount = 1 if claim_amount % 100 == 0 else 0
-            is_round_amount = 1 if random.random() < 0.15 else 0  # Some round amounts
-            
-            # Document completeness
-            missing_documents = 1 if random.random() < 0.05 else 0  # Rarely missing
+            # Time-based features (with noise - some legit claims happen at odd times)
+            if is_noisy:
+                incident_hour = random.choice([0, 1, 2, 3, 22, 23])  # Odd hours (looks suspicious)
+                is_weekend = 1 if random.random() < 0.55 else 0  # More weekend claims
+                is_round_amount = 1 if random.random() < 0.6 else 0  # More round amounts
+                missing_documents = 1 if random.random() < 0.35 else 0  # More missing docs
+                has_witnesses = 1 if random.random() < 0.35 else 0  # Less witnesses
+                has_police_report = 1 if claim_type in ['AUTO', 'PROPERTY'] and random.random() < 0.35 else 0
+            else:
+                incident_hour = np.random.randint(6, 22)  # Normal hours
+                is_weekend = 1 if random.random() < 0.25 else 0  # Normal weekend pattern
+                is_round_amount = 1 if random.random() < 0.15 else 0  # Few round amounts
+                missing_documents = 1 if random.random() < 0.05 else 0  # Rarely missing
+                has_witnesses = 1 if random.random() < 0.7 else 0  # Usually has witnesses
+                has_police_report = 1 if claim_type in ['AUTO', 'PROPERTY'] and random.random() < 0.6 else 0
             
             # Claim history
             days_since_last_claim = np.random.randint(180, 730) if claim_frequency > 0 else 999
@@ -66,12 +82,6 @@ class FraudDatasetGenerator:
             
             # Customer age
             customer_age = np.random.randint(25, 70)
-            
-            # Witness availability
-            has_witnesses = 1 if random.random() < 0.7 else 0
-            
-            # Police report (for relevant claims)
-            has_police_report = 1 if claim_type in ['AUTO', 'PROPERTY'] and random.random() < 0.6 else 0
             
             # Injury severity (for relevant claims)
             injury_severity = np.random.randint(1, 5) if claim_type in ['AUTO', 'HEALTH'] else 0
@@ -107,28 +117,40 @@ class FraudDatasetGenerator:
         for _ in range(self.n_fraud):
             claim_type = random.choice(self.claim_types)
             
-            # Fraudulent patterns
-            # Higher amounts
-            claim_amount = np.random.normal(12000, 5000)
-            claim_amount = max(5000, min(50000, claim_amount))
+            # Fraudulent patterns (with noise for realistic ML accuracy)
+            # Add noise: some fraudulent claims look legitimate
+            is_noisy = random.random() < self.noise_level
             
-            # Newer policies (fraud indicator)
-            policy_age_days = np.random.randint(5, 120)
+            if is_noisy:
+                # Make some fraud look like legitimate claims
+                claim_amount = np.random.normal(6000, 2500)
+                policy_age_days = np.random.randint(60, 400)
+                claim_frequency = np.random.randint(0, 3)
+                # Also make other features look legitimate
+                incident_hour = np.random.randint(6, 22)  # Normal hours
+                is_weekend = 1 if random.random() < 0.25 else 0  # Normal weekend pattern
+                is_round_amount = 1 if random.random() < 0.15 else 0
+                missing_documents = 1 if random.random() < 0.10 else 0  # Rarely missing
+                has_witnesses = 1 if random.random() < 0.65 else 0  # More likely
+                has_police_report = 1 if random.random() < 0.55 else 0  # More likely
+            else:
+                # Clear fraud patterns
+                claim_amount = np.random.normal(12000, 5000)
+                policy_age_days = np.random.randint(5, 120)
+                claim_frequency = np.random.randint(2, 8)
+                # Suspicious features
+                incident_hour = random.choice([0, 1, 2, 3, 22, 23])  # Odd hours
+                is_weekend = 1 if random.random() < 0.6 else 0  # More weekend claims
+                is_round_amount = 1 if random.random() < 0.7 else 0  # Suspicious
+                missing_documents = 1 if random.random() < 0.4 else 0  # Often missing
+                has_witnesses = 1 if random.random() < 0.2 else 0  # Usually no witnesses
+                has_police_report = 1 if random.random() < 0.3 else 0  # No police report
             
-            # More frequent claims
-            claim_frequency = np.random.randint(2, 8)
+            claim_amount = max(3000, min(50000, claim_amount))
             
-            # Suspicious timing
-            incident_hour = random.choice([0, 1, 2, 3, 22, 23])  # Odd hours
-            is_weekend = 1 if random.random() < 0.6 else 0  # More weekend claims
-            
-            # Round amounts (suspicious)
-            is_round_amount = 1 if random.random() < 0.7 else 0
+            # Round amount adjustment
             if is_round_amount:
                 claim_amount = round(claim_amount / 1000) * 1000
-            
-            # Missing documents
-            missing_documents = 1 if random.random() < 0.4 else 0
             
             # Recent claims
             days_since_last_claim = np.random.randint(5, 60) if claim_frequency > 1 else 180
@@ -139,12 +161,6 @@ class FraudDatasetGenerator:
             
             # Customer age
             customer_age = np.random.randint(18, 65)
-            
-            # No witnesses (suspicious)
-            has_witnesses = 1 if random.random() < 0.2 else 0
-            
-            # No police report
-            has_police_report = 1 if random.random() < 0.3 else 0
             
             # Inconsistent injury
             injury_severity = np.random.randint(8, 11) if claim_type in ['AUTO', 'HEALTH'] else 0

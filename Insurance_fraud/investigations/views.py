@@ -8,16 +8,13 @@ from .forms import InvestigationNoteForm, InvestigationResolutionForm
 
 @login_required
 def investigator_dashboard(request):
-    """Investigator's main dashboard"""
-    if request.user.role not in ['INVESTIGATOR', 'ADMIN']:
+    """Investigation dashboard (Admin only)"""
+    if request.user.role != 'ADMIN':
         messages.error(request, 'Access denied.')
         return redirect('accounts:dashboard')
     
-    # Get investigations
-    if request.user.role == 'INVESTIGATOR':
-        investigations = Investigation.objects.filter(investigator=request.user)
-    else:
-        investigations = Investigation.objects.all()
+    # Admin sees all investigations
+    investigations = Investigation.objects.all()
     
     # Group by status
     pending = investigations.filter(status='PENDING')
@@ -40,8 +37,8 @@ def investigation_detail(request, investigation_id):
     """View investigation details"""
     investigation = get_object_or_404(Investigation, id=investigation_id)
     
-    # Check permissions
-    if request.user.role == 'INVESTIGATOR' and investigation.investigator != request.user:
+    # Check permissions (Admin can view all)
+    if request.user.role != 'ADMIN':
         messages.error(request, 'Access denied.')
         return redirect('investigations:dashboard')
     
@@ -108,7 +105,7 @@ def resolve_investigation(request, investigation_id):
     """Resolve an investigation"""
     investigation = get_object_or_404(Investigation, id=investigation_id)
     
-    if request.user.role not in ['INVESTIGATOR', 'ADMIN']:
+    if request.user.role != 'ADMIN':
         messages.error(request, 'Access denied.')
         return redirect('accounts:dashboard')
     
