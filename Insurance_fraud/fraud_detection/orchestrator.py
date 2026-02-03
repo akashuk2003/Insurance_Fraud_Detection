@@ -207,6 +207,13 @@ class FraudDetectionOrchestrator:
             if claim.status == 'SUBMITTED':
                 claim.status = 'PENDING_REVIEW'
                 claim.save()
+                
+                # Create investigation for MEDIUM risk too
+                from investigations.models import Investigation
+                Investigation.objects.get_or_create(
+                    claim=claim,
+                    defaults={'priority': 'MEDIUM'}
+                )
     
     def get_model_comparison(self, claim):
         """Get detailed model comparison for a claim"""
